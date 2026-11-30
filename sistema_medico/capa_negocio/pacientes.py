@@ -6,7 +6,7 @@ Los manejadores gráficos solo entregan los valores introducidos; las reglas
 se aplican aquí antes de guardar o revelar información.
 """
 
-
+import sqlite3
 from datetime import date
 
 from ..reglas_comunes import ErrorNegocio, a_iso
