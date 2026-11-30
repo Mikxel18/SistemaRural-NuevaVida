@@ -5,7 +5,7 @@ reprogramación, cancelación y cambios de estado. SQLite también aplica el
 índice único definido en la capa de datos para impedir citas superpuestas.
 """
 
-
+import sqlite3
 from datetime import date
 
 from ..reglas_comunes import ErrorNegocio, a_iso, normalizar_hora
