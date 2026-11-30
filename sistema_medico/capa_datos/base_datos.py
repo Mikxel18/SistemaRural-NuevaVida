@@ -63,18 +63,20 @@ CREATE TABLE IF NOT EXISTS bitacora (
 
 
 class BaseDatos:
-    """Acceso a SQLite: único punto que conoce el motor de persistencia."""
+    """Patrón Singleton: garantiza una única conexión activa por ruta SQLite."""
 
-    def __init__(self, ruta=RUTA_BD):
-        """Abre o crea el archivo SQLite, activa las claves foráneas y
-        aplica el esquema definido para el sistema.
-        """
-        # sqlite3.Row permite leer cada columna por nombre en los servicios.
-        self.conexion = sqlite3.connect(ruta)
-        self.conexion.row_factory = sqlite3.Row
-        # SQLite no activa claves foráneas por defecto en cada conexión.
-        self.conexion.execute("PRAGMA foreign_keys = ON")
-        self.conexion.executescript(ESQUEMA)
+    _instancias = {}
+
+    def __new__(cls, ruta=RUTA_BD):
+        if ruta not in cls._instancias:
+            instancia = super().__new__(cls)
+            instancia.ruta = ruta
+            instancia.conexion = sqlite3.connect(ruta)
+            instancia.conexion.row_factory = sqlite3.Row
+            instancia.conexion.execute("PRAGMA foreign_keys = ON")
+            instancia.conexion.executescript(ESQUEMA)
+            cls._instancias[ruta] = instancia
+        return cls._instancias[ruta]
 
     def ejecutar(self, sql, parametros=()):
         """Ejecuta una sentencia de escritura y confirma la transacción."""
@@ -87,5 +89,6 @@ class BaseDatos:
         return self.conexion.execute(sql, parametros).fetchall()
 
     def cerrar(self):
-        """Cierra la conexión local cuando termina la aplicación."""
+        """Cierra la conexión local y libera la instancia Singleton."""
         self.conexion.close()
+        BaseDatos._instancias.pop(self.ruta, None)
